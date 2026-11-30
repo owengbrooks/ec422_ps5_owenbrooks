@@ -12,3 +12,111 @@ execute:
 ---
 
 **GitHub repo:** <https://github.com/owengbrooks/ec422_ps5_owenbrooks>
+
+## 2.1
+
+```{r}
+library(tidyverse)
+library(fpp3)
+library(glmnet)
+library(ranger)
+library(xgboost)
+library(fredr)
+library(pROC)
+fm <- read_csv("data/fredmd_transformed.csv", show_col_types = FALSE)
+dim(fm)
+
+fm_u <- fm |>
+  mutate(y_next = lead(UNRATE)) |>     # next month's change in the unemployment rate
+  filter(!is.na(y_next))
+
+X <- fm_u |> select(-date, -y_next) |> as.matrix()   # predictors: all series this month
+y <- fm_u$y_next                                     # target: next month's change
+
+train <- fm_u$date < as.Date("1979-12-01")                                     # 1960-1979
+val   <- fm_u$date >= as.Date("1979-12-01") & fm_u$date < as.Date("1989-12-01") # 1980-1989
+
+X_train <- X[train, ]
+y_train <- y[train]
+X_val   <- X[val, ]
+y_val   <- y[val]
+
+
+mean(y_train)
+mean(y_val)
+```
+
+The means are relatively close to zero, which tells us that the level of unemployment is close to zero across the entire sample.
+
+## 2.2
+
+```{r}
+grid <- 10^seq(2, -3, length.out = 60)
+
+fit_lasso <- glmnet(X_train, y_train, alpha = 1, lambda = grid)
+fit_ridge <- glmnet(X_train, y_train, alpha = 0, lambda = grid)
+
+validation <- bind_rows(
+  tibble(method = "Lasso", lambda = grid,
+         rmse = sqrt(colMeans((y_val - predict(fit_lasso, X_val))^2))),
+  tibble(method = "Ridge", lambda = grid,
+         rmse = sqrt(colMeans((y_val - predict(fit_ridge, X_val))^2))))
+
+ggplot(validation, aes(lambda, rmse, color = method)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(title = "Validation RMSE, 1980-1989",
+       x = "lambda (log scale)", y = "RMSE", color = NULL) +
+  theme_minimal()
+```
+
+For Lasso, a lambda of 0.01 is chosen which is smaller than the lambda of about 1 for Ridge. Looking at the chart above, we can see that when lambda is very large it punishes far too much and just silences all the predictors such that it is just naive model. Really that is what the ends of the model as lambda increases converges two–the naive model.
+
+## 2.3
+
+Of the 121 series, Lasso keeps 19 series.
+
+TODO: appendix lookup of top 5
+
+## 2.4
+
+```         
+unrate_results <- readRDS("results/unrate_results.rds") kable(unrate_results, 
+```
+
+```{r}
+unrate_results <- readRDS("results/unrate_results.rds")
+knitr::kable(unrate_results)
+```
+
+a\. There are three forecasts in the horse race. The best model for forecasting is the Lasso outperforming both Ridge and AR(1) in both RMSE and MAE. Lasso improves by (0.15250 - 0.13576)/0.15250 = 0.11 so reduces by 11 percent in RMSE and (0.11592 - 0.10720)/0.11592 = 0.075 so reduces MAE by 7.5%.
+
+b\.
+
+```{r}
+errs <- readRDS("results/unrate_errors.rds")
+
+dm_lasso <- forecast::dm.test(errs$e_ar, errs$e_lasso, h = 1, power = 2)
+dm_lasso
+
+```
+
+At a positive DM value of 3.8 and p value of 0.00017 we can conclude that the lasso is a better performing model at all conventional statistical level.
+
+c\.
+
+```{r}
+
+kept_ts <- readRDS("results/kept_ts.rds")
+
+
+autoplot(kept_ts, n_kept) +
+  labs(title = "Number of predictors kept by the lasso",
+       x = NULL,
+       y = "Series with nonzero coefficients")
+
+```
+
+No it does not at all, its choice of predictors varies a lot over time and tells us that lasso choice of predictors isn't stable especially over time.
+
+## 2.5
