@@ -120,3 +120,7 @@ autoplot(kept_ts, n_kept) +
 No it does not at all, its choice of predictors varies a lot over time and tells us that lasso choice of predictors isn't stable especially over time.
 
 ## 2.5
+
+On housing starts, lasso performs better with a lower RMSE of 0.136 relative to ridge RMSE of 0.144. We can think that this data is sparse or in other world there are not many highly multicollinear regressors in housing starts. Hence, using lasso and zeroing out non informative regressors doesn't sacrifice much information and actually is more efficient.
+
+## 3
