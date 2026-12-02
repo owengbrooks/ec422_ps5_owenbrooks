@@ -121,6 +121,74 @@ No it does not at all, its choice of predictors varies a lot over time and tells
 
 ## 2.5
 
-On housing starts, lasso performs better with a lower RMSE of 0.136 relative to ridge RMSE of 0.144. We can think that this data is sparse or in other world there are not many highly multicollinear regressors in housing starts. Hence, using lasso and zeroing out non informative regressors doesn't sacrifice much information and actually is more efficient.
+On housing starts, lasso performs better with a lower RMSE of 0.136 relative to ridge RMSE of 0.144. We can think that this data is sparse or in other words, there are not many highly multicollinear regressors in housing starts. Hence, using lasso and zeroing out non informative regressors doesn't sacrifice much information and actually is more efficient.
 
 ## 3
+
+```{r}
+elec <- readRDS("results/elec.rds")
+
+ggplot(elec, aes(x = Temp, y = Peak)) +
+  geom_point(alpha = 0.4) +
+  labs(title = "Daily peak electricity demand vs. maximum temperature, Victoria",
+       x = "Daily maximum temperature (°C)",
+       y = "Peak half-hourly demand (GW)")
+```
+
+The relationship is U shaped on the coldest days heating demand increases electricity demand and on the hottest days AC demand increases electricity demand. On the days when the temperature is perfect, electricity demand is at its lowest.
+
+## 3.2
+
+```{r}
+xgb_grid <- readRDS("results/xgb_grid.rds")
+knitr::kable(xgb_grid, digits=3)
+```
+
+The code tries 12 combinations. Three tree depths 2 learning rates and 2 numbers of trees. The combination of depth 2, learning rate 0.3 and 100 trees is chosen. Interestingly, deeper trees do worse overall and shallow trees which allow for a more limited partitioning of features perform better.
+
+## 3.3
+
+```{r}
+elec_fc <- readRDS("results/elec_fc.rds")
+elec_accuracy <- function(fc) {
+  fc |>
+    pivot_longer(-c(Date, Actual), names_to = "Model", values_to = "Forecast") |>
+    group_by(Model) |>
+    summarise(RMSE = sqrt(mean((Actual - Forecast)^2)),
+              MAE = mean(abs(Actual - Forecast))) |>
+    arrange(RMSE)
+}
+elec_accuracy(elec_fc)
+
+
+```
+
+a\.
+
+Boosting is best for peak demand, then quadratic, random forest, linear regression, and finally seasonal random walk. This is actually close to what we found for total daily demand in class- both models that allow for non linear temperature effects can capture the non linear relationship well.
+
+b\.
+
+```{r}
+elec    <- readRDS("results/elec.rds")
+elec_fc <- readRDS("results/elec_fc.rds")
+
+train_max <- max(elec$Peak[year(elec$Date) <= 2013])
+train_max
+
+big_days <- elec_fc |>
+  filter(Actual > train_max) |>
+  select(Date, Actual, quadratic, forest, boosting)
+knitr::kable(big_days, digits = 2)
+```
+
+Five days were above the largest peaks usually during the winter and summer. The random forest and boosting were actually below the peak meaning they undershot/underforecasted systematically which is very interesting. This is probably because it is just averaging and mechnically cannot exceed the highest observed value (cannot handle fat tails). This matters to a grid operator because they need to be prepared for fat tailed events ie extreme weather events to make sure the grid can manage.
+
+## 3.4
+
+```{r}
+elec_fc2 <- readRDS("results/elec_fc2.rds")
+elec_accuracy(elec_fc2)
+```
+
+Adding the previous day's temperature helped with both models by relatively a lot, particularly on quadratic which beats boosting with the lags. Using economic knowledge or knowledge of the situation always beat out overparameterizing everything.
