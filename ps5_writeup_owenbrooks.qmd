@@ -192,3 +192,70 @@ elec_accuracy(elec_fc2)
 ```
 
 Adding the previous day's temperature helped with both models by relatively a lot, particularly on quadratic which beats boosting with the lags. Using economic knowledge or knowledge of the situation always beat out overparameterizing everything.
+
+## 4.3
+
+```{r}
+rec_fc_3 <- readRDS("results/rec_fc_3.rds")
+rec_fc_12 <- readRDS("results/rec_fc_12.rds")
+
+score <- function(fc) {
+  fc |>
+    pivot_longer(bench:forest, names_to = "Model", values_to = "p") |>
+    group_by(Model) |>
+    summarise(Brier = mean((y - p)^2),
+              AUC = as.numeric(auc(y, p, quiet = TRUE)))
+}
+score(rec_fc_3)
+
+```
+
+```{r}
+score(rec_fc_12)
+```
+
+a\. The logit with unemployment wins in both Brief and AUC at h=3 and at h=12 it is the logit with the term spread that wins lowering both measures. Neither single predictor beats benchmark on both horizons. This makes sense since yields give better information on long term signals and unemployment on short term.
+
+b\. Random forests do pretty well on short term h=3 but horribly on longer term h=12. This makes sense since recessions are fat tailed events with very few actual observations that often pull downwards in random forests since its purely just averaging. The logit doesn't need many events since its fit to a smooth logit distribution and can better handle characterizing probabilities of extreme events.
+
+## 4.4
+
+```{r}
+rec_fc_3 |>
+  ggplot(aes(target)) +
+  geom_area(aes(y = y), fill = "grey85") +
+  geom_line(aes(y = logit_unemp), color = "#D55E00") +
+  labs(title = "Probability of Recession in Three Months, Logit with Unemployment Change",
+       x = "Month being forecast", y = "Probability") +
+  theme_minimal()
+```
+
+##  
+
+a\. No, the forecasts do not give much warning prior to an actual recessions hitting, they are reacting once and often after it has already hit. This basically means that ex ante you can't predict when it will hit but you could very well get some information on how long it will last once you are in it. This is very helpful for policy makers who have to conduct operations on the economy to mitigate the recession. They can also look at patterns in forecasting to try and see patterns that may hint at future recessions.
+
+b\.
+
+```{r}
+roc_3 <- roc(rec_fc_3$y, rec_fc_3$logit_unemp, quiet = TRUE)
+plot(roc_3, legacy.axes = TRUE)
+
+rec_fc_3 |>
+  mutate(bin = cut(logit_unemp, c(0, 0.1, 0.2, 0.4, 1))) |>
+  group_by(bin) |>
+  summarise(months = n(),
+            avg_forecast = mean(logit_unemp),
+            share_recession = mean(y))
+```
+
+The model is calibrated such that it doesn't ever report false positives (ie predict a recession that isn't happening) but it does have false negatives. But overall, the model is not very well calibrated. They are especially too high in the top two groups but are pretty low in the lower groups.
+
+c\.
+
+```{r}
+rec_fc_3 |>
+  summarise(TPR = mean(logit_unemp[y == 1] > 0.25),
+            FPR = mean(logit_unemp[y == 0] > 0.25))
+```
+
+TPR = 0.49 means that in the months where a recession started 3 months later the rule told a manufacturer to cut back 49% of the time. This means that the other 51% they kept production going straight into the recession. An FPR = 0.058, means that in times when a recession didn't happen 3 months afterwards the model told them to cut production 6% of the time meaning they cut production for no reason at all these times.
