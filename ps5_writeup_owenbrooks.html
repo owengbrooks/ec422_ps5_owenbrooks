@@ -2209,19 +2209,27 @@ vertical-align: -.125em;
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">2.1</a></li>
+  <li><a href="#penalized-regression" id="toc-penalized-regression" class="nav-link active" data-scroll-target="#penalized-regression">Penalized Regression</a>
+  <ul class="collapse">
+  <li><a href="#section" id="toc-section" class="nav-link" data-scroll-target="#section">2.1</a></li>
   <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">2.2</a></li>
   <li><a href="#section-2" id="toc-section-2" class="nav-link" data-scroll-target="#section-2">2.3</a></li>
   <li><a href="#section-3" id="toc-section-3" class="nav-link" data-scroll-target="#section-3">2.4</a></li>
   <li><a href="#section-4" id="toc-section-4" class="nav-link" data-scroll-target="#section-4">2.5</a></li>
+  </ul></li>
+  <li><a href="#peak-electricity-demand" id="toc-peak-electricity-demand" class="nav-link" data-scroll-target="#peak-electricity-demand">Peak Electricity Demand</a>
+  <ul class="collapse">
   <li><a href="#section-5" id="toc-section-5" class="nav-link" data-scroll-target="#section-5">3</a></li>
   <li><a href="#section-6" id="toc-section-6" class="nav-link" data-scroll-target="#section-6">3.2</a></li>
   <li><a href="#section-7" id="toc-section-7" class="nav-link" data-scroll-target="#section-7">3.3</a></li>
   <li><a href="#section-8" id="toc-section-8" class="nav-link" data-scroll-target="#section-8">3.4</a></li>
+  </ul></li>
+  <li><a href="#forecasting-recessions" id="toc-forecasting-recessions" class="nav-link" data-scroll-target="#forecasting-recessions">Forecasting Recessions</a>
+  <ul class="collapse">
   <li><a href="#section-9" id="toc-section-9" class="nav-link" data-scroll-target="#section-9">4.3</a></li>
   <li><a href="#section-10" id="toc-section-10" class="nav-link" data-scroll-target="#section-10">4.4</a></li>
-  <li><a href="#section-11" id="toc-section-11" class="nav-link" data-scroll-target="#section-11"></a></li>
   <li><a href="#reflection" id="toc-reflection" class="nav-link" data-scroll-target="#reflection">Reflection</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -2259,6 +2267,8 @@ vertical-align: -.125em;
 
 
 <p><strong>GitHub repo:</strong> <a href="https://github.com/owengbrooks/ec422_ps5_owenbrooks" class="uri">https://github.com/owengbrooks/ec422_ps5_owenbrooks</a></p>
+<section id="penalized-regression" class="level1">
+<h1>Penalized Regression</h1>
 <section id="section" class="level2">
 <h2 class="anchored" data-anchor-id="section">2.1</h2>
 <div class="cell">
@@ -2299,7 +2309,7 @@ vertical-align: -.125em;
 <pre><code>[1] -0.005</code></pre>
 </div>
 </div>
-<p>The means are relatively close to zero, which tells us that the level of unemployment is close to zero across the entire sample.</p>
+<p>The means are relatively close to zero, which tells us that the unemployment barely moved overall in each period.</p>
 </section>
 <section id="section-1" class="level2">
 <h2 class="anchored" data-anchor-id="section-1">2.2</h2>
@@ -2329,19 +2339,17 @@ vertical-align: -.125em;
 </div>
 </div>
 </div>
-<p>For Lasso, a lambda of 0.01 is chosen which is smaller than the lambda of about 1 for Ridge. Looking at the chart above, we can see that when lambda is very large it punishes far too much and just silences all the predictors such that it is just naive model. Really that is what the ends of the model as lambda increases converges two–the naive model.</p>
+<p>For Lasso, a lambda of 0.01 is chosen which is smaller than the lambda of about 1 for Ridge. Looking at the chart above, we can see that when lambda is very large it punishes far too much and just silences all the predictors such that it is just naive model. Really that is what the ends of the model as lambda increases converges two–the naive model. When lambda is small there is no penalty and 121 regressors dont’ forecast well.</p>
 </section>
 <section id="section-2" class="level2">
 <h2 class="anchored" data-anchor-id="section-2">2.3</h2>
-<p>Of the 121 series, Lasso keeps 19 series.</p>
-<p>TODO: appendix lookup of top 5</p>
+<p>Of the 121 series, Lasso keeps 19 series. USTPU is first and is all employees in trade, transportation and utilities at monthly growth. NDMANEMP all employees in nondurables mfg in monthly growth. HOUSSTW is housing starts in the west in log level. IPMAT industrial production of materials monthly growth. CUSR0000SAS is CPI for services in change in inflation rate. The first four are all negative and the last is positive . UNRATE is not in the top five and actually lasso cuts it entirely.</p>
 </section>
 <section id="section-3" class="level2">
 <h2 class="anchored" data-anchor-id="section-3">2.4</h2>
-<pre><code>unrate_results &lt;- readRDS(&quot;results/unrate_results.rds&quot;) kable(unrate_results, </code></pre>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>unrate_results <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/unrate_results.rds&quot;</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(unrate_results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>unrate_results <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/unrate_results.rds&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(unrate_results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -2371,13 +2379,13 @@ vertical-align: -.125em;
 </table>
 </div>
 </div>
-<p>a. There are three forecasts in the horse race. The best model for forecasting is the Lasso outperforming both Ridge and AR(1) in both RMSE and MAE. Lasso improves by (0.15250 - 0.13576)/0.15250 = 0.11 so reduces by 11 percent in RMSE and (0.11592 - 0.10720)/0.11592 = 0.075 so reduces MAE by 7.5%.</p>
+<p>a. There are three models forecasts in the horse race and 360 forecasts total between 1990 and 2019 for all months. The best model for forecasting is the Lasso outperforming both Ridge and AR(1) in both RMSE and MAE. Lasso improves by (0.15250 - 0.13576)/0.15250 = 0.11 so reduces by 11 percent in RMSE and (0.11592 - 0.10720)/0.11592 = 0.075 so reduces MAE by 7.5%.</p>
 <p>b.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>errs <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/unrate_errors.rds&quot;</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>dm_lasso <span class="ot">&lt;-</span> forecast<span class="sc">::</span><span class="fu">dm.test</span>(errs<span class="sc">$</span>e_ar, errs<span class="sc">$</span>e_lasso, <span class="at">h =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="dv">2</span>)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>dm_lasso</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>errs <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/unrate_errors.rds&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>dm_lasso <span class="ot">&lt;-</span> forecast<span class="sc">::</span><span class="fu">dm.test</span>(errs<span class="sc">$</span>e_ar, errs<span class="sc">$</span>e_lasso, <span class="at">h =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="dv">2</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>dm_lasso</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Diebold-Mariano Test
@@ -2391,13 +2399,13 @@ alternative hypothesis: two.sided</code></pre>
 <p>At a positive DM value of 3.8 and p value of 0.00017 we can conclude that the lasso is a better performing model at all conventional statistical level.</p>
 <p>c.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>kept_ts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/kept_ts.rds&quot;</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(kept_ts, n_kept) <span class="sc">+</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Number of predictors kept by the lasso&quot;</span>,</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">&quot;Series with nonzero coefficients&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>kept_ts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/kept_ts.rds&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(kept_ts, n_kept) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Number of predictors kept by the lasso&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">&quot;Series with nonzero coefficients&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -2410,8 +2418,41 @@ alternative hypothesis: two.sided</code></pre>
 </section>
 <section id="section-4" class="level2">
 <h2 class="anchored" data-anchor-id="section-4">2.5</h2>
-<p>On housing starts, lasso performs better with a lower RMSE of 0.136 relative to ridge RMSE of 0.144. We can think that this data is sparse or in other words, there are not many highly multicollinear regressors in housing starts. Hence, using lasso and zeroing out non informative regressors doesn’t sacrifice much information and actually is more efficient.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>race <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;results/race.rds&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(race)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">target</th>
+<th style="text-align: right;">RMSE_AR</th>
+<th style="text-align: right;">RMSE_ridge</th>
+<th style="text-align: right;">RMSE_lasso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">UNRATE</td>
+<td style="text-align: right;">0.1524991</td>
+<td style="text-align: right;">0.1444189</td>
+<td style="text-align: right;">0.1357643</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HOUST</td>
+<td style="text-align: right;">0.0765283</td>
+<td style="text-align: right;">0.1019307</td>
+<td style="text-align: right;">0.0760657</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>On housing starts, lasso performs better with a lower RMSE of 0.076 relative to ridge RMSE of 0.102and AR(1) is 0.077. This is because with housing starts the only thing that really matters is last periods value because values are highly persistent and lasso and AR(1) likely collapse to same regression.</p>
 </section>
+</section>
+<section id="peak-electricity-demand" class="level1">
+<h1>Peak Electricity Demand</h1>
 <section id="section-5" class="level2">
 <h2 class="anchored" data-anchor-id="section-5">3</h2>
 <div class="cell">
@@ -2617,7 +2658,7 @@ alternative hypothesis: two.sided</code></pre>
 </table>
 </div>
 </div>
-<p>Five days were above the largest peaks usually during the winter and summer. The random forest and boosting were actually below the peak meaning they undershot/underforecasted systematically which is very interesting. This is probably because it is just averaging and mechnically cannot exceed the highest observed value (cannot handle fat tails). This matters to a grid operator because they need to be prepared for fat tailed events ie extreme weather events to make sure the grid can manage.</p>
+<p>Five days were above the largest peaks usually during the winter and summer. The random forest and boosting were actually below the peak meaning they undershot/underforecasted systematically which is very interesting. This is probably because it is just averaging and mechnically cannot exceed the highest observed value (cannot handle fat tails). This matters to a grid operator because they need to be prepared for fat tailed events ie extreme weather events to make sure the grid can manage. The quadratic forecast was actually above peak because it follows this U shape.</p>
 </section>
 <section id="section-8" class="level2">
 <h2 class="anchored" data-anchor-id="section-8">3.4</h2>
@@ -2634,6 +2675,9 @@ alternative hypothesis: two.sided</code></pre>
 </div>
 <p>Adding the previous day’s temperature helped with both models by relatively a lot, particularly on quadratic which beats boosting with the lags. Using economic knowledge or knowledge of the situation always beat out overparameterizing everything.</p>
 </section>
+</section>
+<section id="forecasting-recessions" class="level1">
+<h1>Forecasting Recessions</h1>
 <section id="section-9" class="level2">
 <h2 class="anchored" data-anchor-id="section-9">4.3</h2>
 <div class="cell">
@@ -2672,8 +2716,8 @@ alternative hypothesis: two.sided</code></pre>
 5 logit_unemp 0.0938 0.600</code></pre>
 </div>
 </div>
-<p>a. The logit with unemployment wins in both Brief and AUC at h=3 and at h=12 it is the logit with the term spread that wins lowering both measures. Neither single predictor beats benchmark on both horizons. This makes sense since yields give better information on long term signals and unemployment on short term.</p>
-<p>b. Random forests do pretty well on short term h=3 but horribly on longer term h=12. This makes sense since recessions are fat tailed events with very few actual observations that often pull downwards in random forests since its purely just averaging. The logit doesn’t need many events since its fit to a smooth logit distribution and can better handle characterizing probabilities of extreme events.</p>
+<p>a. The logit with unemployment wins in both Brier and AUC at h=3 and at h=12 it is the logit with the term spread that wins performs better with both measures. Neither single predictor beats benchmark on both horizons. This makes sense since yields give better information on long term signals and unemployment on short term.</p>
+<p>b. Random forests do pretty well on short term h=3 but horribly on longer term h=12. This makes sense since recessions are fat tailed events (there are only 10 of them in the sample) with very few actual observations that often pull downwards in random forests since its purely just averaging. The logit doesn’t need many events since its fit to a smooth logit distribution and can better handle characterizing probabilities of extreme events.</p>
 </section>
 <section id="section-10" class="level2">
 <h2 class="anchored" data-anchor-id="section-10">4.4</h2>
@@ -2693,9 +2737,6 @@ alternative hypothesis: two.sided</code></pre>
 </div>
 </div>
 </div>
-</section>
-<section id="section-11" class="level2">
-<h2 class="anchored" data-anchor-id="section-11"></h2>
 <p>a. No, the forecasts do not give much warning prior to an actual recessions hitting, they are reacting once and often after it has already hit. This basically means that ex ante you can’t predict when it will hit but you could very well get some information on how long it will last once you are in it. This is very helpful for policy makers who have to conduct operations on the economy to mitigate the recession. They can also look at patterns in forecasting to try and see patterns that may hint at future recessions.</p>
 <p>b.</p>
 <div class="cell">
@@ -2724,7 +2765,7 @@ alternative hypothesis: two.sided</code></pre>
 4 (0.4,1]       24       0.609          0.417  </code></pre>
 </div>
 </div>
-<p>The model is calibrated such that it doesn’t ever report false positives (ie predict a recession that isn’t happening) but it does have false negatives. But overall, the model is not very well calibrated. They are especially too high in the top two groups but are pretty low in the lower groups.</p>
+<p>The ROC curve is way above the diagonal so the model is good at identifying recessions months. It is not well calibrated. At 0-10% it is too high 7% when recessions happened 0.4% of the time, 10-20% close at 13% vs 12%, 20-40% it was low at 28% to 45%, and at 40-100% it is too high 61% to 42%. So it is not well calibrated.</p>
 <p>c.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>rec_fc_3 <span class="sc">|&gt;</span></span>
@@ -2737,11 +2778,12 @@ alternative hypothesis: two.sided</code></pre>
 1 0.491 0.0582</code></pre>
 </div>
 </div>
-<p>TPR = 0.49 means that in the months where a recession started 3 months later the rule told a manufacturer to cut back 49% of the time. This means that the other 51% they kept production going straight into the recession. An FPR = 0.058, means that in times when a recession didn’t happen 3 months afterwards the model told them to cut production 6% of the time meaning they cut production for no reason at all these times.</p>
+<p>TPR = 0.49 means that in the months where a recession started 3 months later the rule told a manufacturer to cut back 49% of the time. This means that the other 51% they kept production going straight into the recession. An FPR = 0.058, means that in times when a recession didn’t happen 3 months afterwards the model told them to cut production 6% of the time meaning they cut production for no reason at all these times. In total, they should lower the threshold since that predicts more recessions at cost of false positives.</p>
 </section>
 <section id="reflection" class="level2">
 <h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
-<p>This problem set, relative to the others, really does feel like a culmination of everything we have studied. There is a fundamental trade off in everything metrics based between bias and variance loosely defined. Its with machine learning methods like ridge, lasso, and trees of all sort that we understand when flexible and complex ML models work, and when they don’t. For high frequency financial forecasting of short horizons I am absolutely certain that trees and specifically grad boosting is the best tool we have for the jobs (and I have read and talked to people about this as well). But for other problems, like forecasting real economic variables, may require more traditional and tractable techniques like VARs and especially Bayesian VARs where have have some informed priors going into the model specification.</p>
+<p>This problem set, relative to the others, really does feel like a culmination of everything we have studied. There is a fundamental trade off in everything metrics based between bias and variance loosely defined. Its with machine learning methods like ridge, lasso, and trees of all sort that we understand when flexible and complex ML models work, and when they don’t. For high frequency financial forecasting of short horizons I am absolutely certain that trees and specifically grad boosting is the best tool we have for the jobs (and I have read and talked to people about this as well). But for other problems, like forecasting real economic variables, may require more traditional and tractable techniques like VARs and especially Bayesian VARs where have have some informed priors going into the model specification. Here ML won when lasso beat AR(1) in unemployment and boosting won in the electricity race. Simpler models won with the quadratic for yesterdays temp and ridge lost in housing starts and logit on recessions.</p>
+</section>
 </section>
 
 </main>

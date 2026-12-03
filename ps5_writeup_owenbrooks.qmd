@@ -13,6 +13,8 @@ execute:
 
 **GitHub repo:** <https://github.com/owengbrooks/ec422_ps5_owenbrooks>
 
+# Penalized Regression
+
 ## 2.1
 
 ```{r}
@@ -46,7 +48,7 @@ mean(y_train)
 mean(y_val)
 ```
 
-The means are relatively close to zero, which tells us that the level of unemployment is close to zero across the entire sample.
+The means are relatively close to zero, which tells us that the unemployment barely moved overall in each period.
 
 ## 2.2
 
@@ -70,26 +72,20 @@ ggplot(validation, aes(lambda, rmse, color = method)) +
   theme_minimal()
 ```
 
-For Lasso, a lambda of 0.01 is chosen which is smaller than the lambda of about 1 for Ridge. Looking at the chart above, we can see that when lambda is very large it punishes far too much and just silences all the predictors such that it is just naive model. Really that is what the ends of the model as lambda increases converges two–the naive model.
+For Lasso, a lambda of 0.01 is chosen which is smaller than the lambda of about 1 for Ridge. Looking at the chart above, we can see that when lambda is very large it punishes far too much and just silences all the predictors such that it is just naive model. Really that is what the ends of the model as lambda increases converges two–the naive model. When lambda is small there is no penalty and 121 regressors dont' forecast well.
 
 ## 2.3
 
-Of the 121 series, Lasso keeps 19 series.
-
-TODO: appendix lookup of top 5
+Of the 121 series, Lasso keeps 19 series. USTPU is first and is all employees in trade, transportation and utilities at monthly growth. NDMANEMP all employees in nondurables mfg in monthly growth. HOUSSTW is housing starts in the west in log level. IPMAT industrial production of materials monthly growth. CUSR0000SAS is CPI for services in change in inflation rate. The first four are all negative and the last is positive . UNRATE is not in the top five and actually lasso cuts it entirely.
 
 ## 2.4
-
-```         
-unrate_results <- readRDS("results/unrate_results.rds") kable(unrate_results, 
-```
 
 ```{r}
 unrate_results <- readRDS("results/unrate_results.rds")
 knitr::kable(unrate_results)
 ```
 
-a\. There are three forecasts in the horse race. The best model for forecasting is the Lasso outperforming both Ridge and AR(1) in both RMSE and MAE. Lasso improves by (0.15250 - 0.13576)/0.15250 = 0.11 so reduces by 11 percent in RMSE and (0.11592 - 0.10720)/0.11592 = 0.075 so reduces MAE by 7.5%.
+a\. There are three models forecasts in the horse race and 360 forecasts total between 1990 and 2019 for all months. The best model for forecasting is the Lasso outperforming both Ridge and AR(1) in both RMSE and MAE. Lasso improves by (0.15250 - 0.13576)/0.15250 = 0.11 so reduces by 11 percent in RMSE and (0.11592 - 0.10720)/0.11592 = 0.075 so reduces MAE by 7.5%.
 
 b\.
 
@@ -121,7 +117,14 @@ No it does not at all, its choice of predictors varies a lot over time and tells
 
 ## 2.5
 
-On housing starts, lasso performs better with a lower RMSE of 0.136 relative to ridge RMSE of 0.144. We can think that this data is sparse or in other words, there are not many highly multicollinear regressors in housing starts. Hence, using lasso and zeroing out non informative regressors doesn't sacrifice much information and actually is more efficient.
+```{r}
+race <- readRDS("results/race.rds")
+knitr::kable(race)
+```
+
+On housing starts, lasso performs better with a lower RMSE of 0.076 relative to ridge RMSE of 0.102and AR(1) is 0.077. This is because with housing starts the only thing that really matters is last periods value because values are highly persistent and lasso and AR(1) likely collapse to same regression.
+
+# Peak Electricity Demand
 
 ## 3
 
@@ -182,7 +185,7 @@ big_days <- elec_fc |>
 knitr::kable(big_days, digits = 2)
 ```
 
-Five days were above the largest peaks usually during the winter and summer. The random forest and boosting were actually below the peak meaning they undershot/underforecasted systematically which is very interesting. This is probably because it is just averaging and mechnically cannot exceed the highest observed value (cannot handle fat tails). This matters to a grid operator because they need to be prepared for fat tailed events ie extreme weather events to make sure the grid can manage.
+Five days were above the largest peaks usually during the winter and summer. The random forest and boosting were actually below the peak meaning they undershot/underforecasted systematically which is very interesting. This is probably because it is just averaging and mechnically cannot exceed the highest observed value (cannot handle fat tails). This matters to a grid operator because they need to be prepared for fat tailed events ie extreme weather events to make sure the grid can manage. The quadratic forecast was actually above peak because it follows this U shape.
 
 ## 3.4
 
@@ -192,6 +195,8 @@ elec_accuracy(elec_fc2)
 ```
 
 Adding the previous day's temperature helped with both models by relatively a lot, particularly on quadratic which beats boosting with the lags. Using economic knowledge or knowledge of the situation always beat out overparameterizing everything.
+
+# Forecasting Recessions
 
 ## 4.3
 
@@ -214,9 +219,9 @@ score(rec_fc_3)
 score(rec_fc_12)
 ```
 
-a\. The logit with unemployment wins in both Brief and AUC at h=3 and at h=12 it is the logit with the term spread that wins lowering both measures. Neither single predictor beats benchmark on both horizons. This makes sense since yields give better information on long term signals and unemployment on short term.
+a\. The logit with unemployment wins in both Brier and AUC at h=3 and at h=12 it is the logit with the term spread that wins performs better with both measures. Neither single predictor beats benchmark on both horizons. This makes sense since yields give better information on long term signals and unemployment on short term.
 
-b\. Random forests do pretty well on short term h=3 but horribly on longer term h=12. This makes sense since recessions are fat tailed events with very few actual observations that often pull downwards in random forests since its purely just averaging. The logit doesn't need many events since its fit to a smooth logit distribution and can better handle characterizing probabilities of extreme events.
+b\. Random forests do pretty well on short term h=3 but horribly on longer term h=12. This makes sense since recessions are fat tailed events (there are only 10 of them in the sample) with very few actual observations that often pull downwards in random forests since its purely just averaging. The logit doesn't need many events since its fit to a smooth logit distribution and can better handle characterizing probabilities of extreme events.
 
 ## 4.4
 
@@ -229,8 +234,6 @@ rec_fc_3 |>
        x = "Month being forecast", y = "Probability") +
   theme_minimal()
 ```
-
-##  
 
 a\. No, the forecasts do not give much warning prior to an actual recessions hitting, they are reacting once and often after it has already hit. This basically means that ex ante you can't predict when it will hit but you could very well get some information on how long it will last once you are in it. This is very helpful for policy makers who have to conduct operations on the economy to mitigate the recession. They can also look at patterns in forecasting to try and see patterns that may hint at future recessions.
 
@@ -248,7 +251,7 @@ rec_fc_3 |>
             share_recession = mean(y))
 ```
 
-The model is calibrated such that it doesn't ever report false positives (ie predict a recession that isn't happening) but it does have false negatives. But overall, the model is not very well calibrated. They are especially too high in the top two groups but are pretty low in the lower groups.
+The ROC curve is way above the diagonal so the model is good at identifying recessions months. It is not well calibrated. At 0-10% it is too high 7% when recessions happened 0.4% of the time, 10-20% close at 13% vs 12%, 20-40% it was low at 28% to 45%, and at 40-100% it is too high 61% to 42%. So it is not well calibrated.
 
 c\.
 
@@ -258,8 +261,8 @@ rec_fc_3 |>
             FPR = mean(logit_unemp[y == 0] > 0.25))
 ```
 
-TPR = 0.49 means that in the months where a recession started 3 months later the rule told a manufacturer to cut back 49% of the time. This means that the other 51% they kept production going straight into the recession. An FPR = 0.058, means that in times when a recession didn't happen 3 months afterwards the model told them to cut production 6% of the time meaning they cut production for no reason at all these times.
+TPR = 0.49 means that in the months where a recession started 3 months later the rule told a manufacturer to cut back 49% of the time. This means that the other 51% they kept production going straight into the recession. An FPR = 0.058, means that in times when a recession didn't happen 3 months afterwards the model told them to cut production 6% of the time meaning they cut production for no reason at all these times. In total, they should lower the threshold since that predicts more recessions at cost of false positives.
 
 ## Reflection
 
-This problem set, relative to the others, really does feel like a culmination of everything we have studied. There is a fundamental trade off in everything metrics based between bias and variance loosely defined. Its with machine learning methods like ridge, lasso, and trees of all sort that we understand when flexible and complex ML models work, and when they don't. For high frequency financial forecasting of short horizons I am absolutely certain that trees and specifically grad boosting is the best tool we have for the jobs (and I have read and talked to people about this as well). But for other problems, like forecasting real economic variables, may require more traditional and tractable techniques like VARs and especially Bayesian VARs where have have some informed priors going into the model specification.
+This problem set, relative to the others, really does feel like a culmination of everything we have studied. There is a fundamental trade off in everything metrics based between bias and variance loosely defined. Its with machine learning methods like ridge, lasso, and trees of all sort that we understand when flexible and complex ML models work, and when they don't. For high frequency financial forecasting of short horizons I am absolutely certain that trees and specifically grad boosting is the best tool we have for the jobs (and I have read and talked to people about this as well). But for other problems, like forecasting real economic variables, may require more traditional and tractable techniques like VARs and especially Bayesian VARs where have have some informed priors going into the model specification. Here ML won when lasso beat AR(1) in unemployment and boosting won in the electricity race. Simpler models won with the quadratic for yesterdays temp and ridge lost in housing starts and logit on recessions.

@@ -140,7 +140,8 @@ penalized_race <- function(target) {
 
 penalized_race("UNRATE")    # should match your results in 2.4
 penalized_race("HOUST")
-
+race <- bind_rows(penalized_race("UNRATE"), penalized_race("HOUST"))
+saveRDS(race, "results/race.rds")
 
 elec <- vic_elec |>
   index_by(Date = as_date(Time)) |>
