@@ -2228,8 +2228,8 @@ vertical-align: -.125em;
   <ul class="collapse">
   <li><a href="#section-9" id="toc-section-9" class="nav-link" data-scroll-target="#section-9">4.3</a></li>
   <li><a href="#section-10" id="toc-section-10" class="nav-link" data-scroll-target="#section-10">4.4</a></li>
-  <li><a href="#reflection" id="toc-reflection" class="nav-link" data-scroll-target="#reflection">Reflection</a></li>
   </ul></li>
+  <li><a href="#reflection" id="toc-reflection" class="nav-link" data-scroll-target="#reflection">Reflection</a></li>
   </ul>
 </nav>
 </div>
@@ -2780,10 +2780,10 @@ alternative hypothesis: two.sided</code></pre>
 </div>
 <p>TPR = 0.49 means that in the months where a recession started 3 months later the rule told a manufacturer to cut back 49% of the time. This means that the other 51% they kept production going straight into the recession. An FPR = 0.058, means that in times when a recession didn’t happen 3 months afterwards the model told them to cut production 6% of the time meaning they cut production for no reason at all these times. In total, they should lower the threshold since that predicts more recessions at cost of false positives.</p>
 </section>
-<section id="reflection" class="level2">
-<h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
-<p>This problem set, relative to the others, really does feel like a culmination of everything we have studied. There is a fundamental trade off in everything metrics based between bias and variance loosely defined. Its with machine learning methods like ridge, lasso, and trees of all sort that we understand when flexible and complex ML models work, and when they don’t. For high frequency financial forecasting of short horizons I am absolutely certain that trees and specifically grad boosting is the best tool we have for the jobs (and I have read and talked to people about this as well). But for other problems, like forecasting real economic variables, may require more traditional and tractable techniques like VARs and especially Bayesian VARs where have have some informed priors going into the model specification. Here ML won when lasso beat AR(1) in unemployment and boosting won in the electricity race. Simpler models won with the quadratic for yesterdays temp and ridge lost in housing starts and logit on recessions.</p>
 </section>
+<section id="reflection" class="level1">
+<h1>Reflection</h1>
+<p>This problem set, relative to the others, really does feel like a culmination of everything we have studied. There is a fundamental trade off in everything metrics based between bias and variance loosely defined. Its with machine learning methods like ridge, lasso, and trees of all sort that we understand when flexible and complex ML models work, and when they don’t. For high frequency financial forecasting of short horizons I am absolutely certain that trees and specifically grad boosting is the best tool we have for the jobs (and I have read and talked to people about this as well). But for other problems, like forecasting real economic variables, may require more traditional and tractable techniques like VARs and especially Bayesian VARs where have have some informed priors going into the model specification. Here ML won when lasso beat AR(1) in unemployment and boosting won in the electricity race. Simpler models won with the quadratic for yesterdays temp and ridge lost in housing starts and logit on recessions.</p>
 </section>
 
 </main>
